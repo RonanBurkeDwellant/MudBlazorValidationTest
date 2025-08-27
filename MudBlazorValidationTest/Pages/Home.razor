@@ -7,11 +7,9 @@
     <MudItem xs="12" sm="7">
         <MudPaper Class="pa-4">
             <MudForm @ref="form" @bind-IsValid="@success" @bind-Errors="@errors">
-                <ExtendedMudTextField @ref="mudTextField" @bind-Value="PropertyFieldData.IntValue"
+                <MudTextField @bind-Value="PropertyFieldData.IntValue"
                               Variant="Variant.Filled"
-                              Converter="_converter"
                               MaxLength="300"
-                              OnlyValidateIfDirty="true"
                               Margin="Margin.Dense"
                               Required="false"/>
             </MudForm>
@@ -36,25 +34,8 @@
     bool success;
     string[] errors = { };
     MudForm form;
-    ExtendedMudTextField<int?> mudTextField;
-
-    private SpecialConverter<int?> _converter = new();
 
     [Parameter] public IPropertyFieldData PropertyFieldData { get; set; } = new PropertyFieldData();
-    private Func<int?, IEnumerable<string>> CreateValidator()
-    {
-        return Validate;
-    }
-
-    private IEnumerable<string> Validate(int? value)
-    {
-        if (value == null)
-        {
-           mudTextField.ResetTouched();
-        }
-
-        return Enumerable.Empty<string>();
-    }
 
     private async Task ValidateForm()
     {
