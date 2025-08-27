@@ -1,0 +1,63 @@
+﻿@using MudBlazor
+@using MudBlazorValidationTest.Models
+
+@page "/"
+
+<MudGrid>
+    <MudItem xs="12" sm="7">
+        <MudPaper Class="pa-4">
+            <MudForm @ref="form" @bind-IsValid="@success" @bind-Errors="@errors">
+                <ExtendedMudTextField @ref="mudTextField" @bind-Value="PropertyFieldData.IntValue"
+                              Variant="Variant.Filled"
+                              Converter="_converter"
+                              MaxLength="300"
+                              OnlyValidateIfDirty="true"
+                              Margin="Margin.Dense"
+                              Required="false"/>
+            </MudForm>
+        </MudPaper>
+        <MudPaper Class="pa-4 mt-4">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" DropShadow="false" OnClick="@(() => ValidateForm())">Validate</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Secondary" DropShadow="false" OnClick="@(() => form.ResetAsync())" Class="mx-2">Reset</MudButton>
+            <MudButton Variant="Variant.Filled" DropShadow="false" OnClick="@(() => form.ResetValidation())">Reset Validation</MudButton>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="5">
+        <MudPaper Class="pa-4 mud-height-full">
+            <MudText Typo="Typo.subtitle2">@($"Errors ({errors.Length})")</MudText>
+            @foreach (var error in errors)
+            {
+                <MudText Color="@Color.Error">@error</MudText>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+@code {
+    bool success;
+    string[] errors = { };
+    MudForm form;
+    ExtendedMudTextField<int?> mudTextField;
+
+    private SpecialConverter<int?> _converter = new();
+
+    [Parameter] public IPropertyFieldData PropertyFieldData { get; set; } = new PropertyFieldData();
+    private Func<int?, IEnumerable<string>> CreateValidator()
+    {
+        return Validate;
+    }
+
+    private IEnumerable<string> Validate(int? value)
+    {
+        if (value == null)
+        {
+           mudTextField.ResetTouched();
+        }
+
+        return Enumerable.Empty<string>();
+    }
+
+    private async Task ValidateForm()
+    {
+        await form.Validate();
+    }
+}
